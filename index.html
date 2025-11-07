@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaryq AI - Казахский интеллектуальный голосовой ассистент</title>
+    <style>
+        :root {
+            --primary: #6c00ff;
+            --secondary: #00d9ff;
+            --accent: #ff00e6;
+            --dark: #0a0014;
+            --light: #f0f0ff;
+            --neon-glow: 0 0 10px rgba(108, 0, 255, 0.7), 0 0 20px rgba(108, 0, 255, 0.5), 0 0 30px rgba(108, 0, 255, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, #1a0033 100%);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            background: rgba(10, 0, 20, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(108, 0, 255, 0.3);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--light);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 5px var(--primary));
+        }
+
+        /* Desktop Navigation */
+        .desktop-nav {
+            display: flex;
+        }
+
+        .desktop-nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+
+        .desktop-nav a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .desktop-nav a:hover {
+            color: var(--secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .lang-switcher {
+            display: flex;
+            gap: 5px;
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--light);
+            padding: 4px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--light);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--light);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--light);
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mobile-menu-toggle span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: var(--light);
+            margin: 2px 0;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-nav {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 280px;
+            height: 100vh;
+            background: rgba(15, 0, 30, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 80px 20px 30px;
+            transition: right 0.4s ease;
+            z-index: 999;
+            border-left: 1px solid rgba(108, 0, 255, 0.3);
+        }
+
+        .mobile-nav.active {
+            right: 0;
+        }
+
+        .mobile-nav ul {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .mobile-nav li {
+            margin-bottom: 15px;
+        }
+
+        .mobile-nav a {
+            color: var(--light);
+            text-decoration: none;
+            font-size: 1rem;
+            display: block;
+            padding: 8px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-nav a:hover {
+            background: rgba(108, 0, 255, 0.2);
+            color: var(--secondary);
+        }
+
+        .mobile-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .mobile-lang-switcher {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mobile-auth-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mobile-auth-buttons .btn {
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 120px 0 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(108, 0, 255, 0.2) 0%, rgba(10, 0, 20, 0) 70%);
+            z-index: -1;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.5;
+            color: #d0d0ff;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .hero-btn {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Features Grid */
+        .hero-features {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 20px 0;
+        }
+
+        .feature-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 120px;
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feature-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .feature-text {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 500;
+            line-height: 1.2;
+            color: #e0e0ff;
+        }
+
+        /* Sections */
+        section {
+            padding: 60px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 40px;
+            color: var(--light);
+            position: relative;
+        }
+
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            margin: 10px auto;
+            border-radius: 2px;
+        }
+
+        /* About Section */
+        .about-content {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .about-text h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+
+        .about-text p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #d0d0ff;
+            font-size: 0.9rem;
+        }
+
+        .about-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .tech-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .tech-card {
+            background: rgba(20, 0, 40, 0.6);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(108, 0, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .tech-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+
+        .tech-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .tech-card h4 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: var(--secondary);
+        }
+
+        .tech-card p {
+            font-size: 0.8rem;
+            color: #d0d0ff;
+        }
+
+        /* Features Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: rgba(20, 0, 40, 0.6);
+            border-radius: 8px;
+            padding: 25px;
+            border: 1px solid rgba(108, 0, 255, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .feature-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .feature-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: var(--secondary);
+        }
+
+        .feature-card p {
+            color: #d0d0ff;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        /* Pricing Section */
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .pricing-card {
+            background: rgba(20, 0, 40, 0.6);
+            border-radius: 8px;
+            padding: 30px 20px;
+            text-align: center;
+            border: 1px solid rgba(108, 0, 255, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .pricing-card.popular {
+            border-color: var(--accent);
+            transform: scale(1.03);
+        }
+
+        .pricing-card.popular:before {
+            content: 'ПОПУЛЯРНЫЙ';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: var(--light);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .pricing-card.popular:hover {
+            transform: scale(1.03) translateY(-3px);
+        }
+
+        .pricing-header {
+            margin-bottom: 20px;
+        }
+
+        .pricing-name {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: var(--secondary);
+        }
+
+        .pricing-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pricing-period {
+            color: #d0d0ff;
+            font-size: 0.9rem;
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+
+        .pricing-features li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(108, 0, 255, 0.2);
+            color: #d0d0ff;
+            font-size: 0.9rem;
+        }
+
+        .pricing-features li:last-child {
+            border-bottom: none;
+        }
+
+        /* Team Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .team-member {
+            background: rgba(20, 0, 40, 0.6);
+            border-radius: 8px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(108, 0, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .team-member:hover {
+            transform: translateY(-3px);
+        }
+
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--light);
+        }
+
+        .member-name {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: var(--secondary);
+        }
+
+        .member-role {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .member-desc {
+            color: #d0d0ff;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+        }
+
+        .member-social {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .social-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(108, 0, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .social-icon:hover {
+            background: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(5, 0, 10, 0.9);
+            padding: 40px 0 20px;
+            border-top: 1px solid rgba(108, 0, 255, 0.3);
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-col h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+
+        .footer-col p {
+            color: #d0d0ff;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 8px;
+        }
+
+        .footer-col a {
+            color: #d0d0ff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-col a:hover {
+            color: var(--secondary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(108, 0, 255, 0.2);
+            color: #a0a0cc;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .about-content {
+                flex-direction: column;
+            }
+            .tech-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .desktop-nav, .header-actions {
+                display: none;
+            }
+            
+            .mobile-menu-toggle {
+                display: flex;
+            }
+            
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            .tech-cards {
+                grid-template-columns: 1fr;
+            }
+            .pricing-card.popular {
+                transform: scale(1);
+            }
+            .pricing-card.popular:hover {
+                transform: translateY(-3px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 1.5rem;
+            }
+            .section-title {
+                font-size: 1.5rem;
+            }
+            .hero-features {
+                justify-content: flex-start;
+            }
+            .feature-item {
+                width: 100px;
+            }
+        }
+
+        /* Animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .floating {
+            animation: float 5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">
+                    <img src="img/qazvoice-icon.png" class="logo-icon" alt="QazVoice AI">
+                    
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <nav class="desktop-nav">
+                    <ul>
+                        <li><a href="#home" data-translate="nav_home">Главная</a></li>
+                        <li><a href="#about" data-translate="nav_about">О проекте</a></li>
+                        <li><a href="#features" data-translate="nav_features">Функции</a></li>
+                        <li><a href="#pricing" data-translate="nav_pricing">Цены</a></li>
+                        <li><a href="#team" data-translate="nav_team">Команда</a></li>
+                    </ul>
+                </nav>
+                
+                <!-- Desktop Header Actions -->
+                <div class="header-actions">
+                    <div class="lang-switcher">
+                        <button class="lang-btn active" data-lang="ru">RU</button>
+                        <button class="lang-btn" data-lang="kz">KZ</button>
+                        <button class="lang-btn" data-lang="en">EN</button>
+                    </div>
+                    <div class="auth-buttons">
+                        <a href="login.html" class="btn btn-outline" data-translate="btn_login">Войти</a>
+                        <a href="register.html" class="btn btn-primary" data-translate="btn_register">Регистрация</a>
+                    </div>
+                </div>
+                
+                <!-- Mobile Menu Toggle -->
+                <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Navigation -->
+        <nav class="mobile-nav" id="mobileNav">
+            <ul>
+                <li><a href="#home" class="mobile-nav-link" data-translate="nav_home">Главная</a></li>
+                <li><a href="#about" class="mobile-nav-link" data-translate="nav_about">О проекте</a></li>
+                <li><a href="#features" class="mobile-nav-link" data-translate="nav_features">Функции</a></li>
+                <li><a href="#pricing" class="mobile-nav-link" data-translate="nav_pricing">Цены</a></li>
+                <li><a href="#team" class="mobile-nav-link" data-translate="nav_team">Команда</a></li>
+            </ul>
+            
+            <div class="mobile-actions">
+                <div class="mobile-lang-switcher">
+                    <button class="lang-btn active" data-lang="ru">RU</button>
+                    <button class="lang-btn" data-lang="kz">KZ</button>
+                    <button class="lang-btn" data-lang="en">EN</button>
+                </div>
+                <div class="mobile-auth-buttons">
+                    <a href="login.html" class="btn btn-outline" data-translate="btn_login">Войти</a>
+                    <a href="register.html" class="btn btn-primary" data-translate="btn_register">Регистрация</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-bg"></div>
+        <div class="container">
+            <h1 data-translate="hero_title">Jaryq AI — Казахский голосовой ассистент</h1>
+            <p data-translate="hero_subtitle">Первый голосовой ассистент, который полностью понимает казахский язык и диалекты. Работает онлайн и офлайн.</p>
+            <div class="hero-buttons">
+                <a href="register.html" class="btn btn-primary hero-btn" data-translate="btn_start_free">Начать бесплатно</a>
+                <a href="#about" class="btn btn-outline hero-btn" data-translate="btn_learn_more">Узнать больше</a>
+            </div>
+            <div class="hero-features">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <img src="img/microfon.png" alt="Микрофон">
+                    </div>
+                    <div class="feature-text" data-translate="feature_speech">Распознавание казахской речи</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <img src="img/icons8-мозг-64.png" alt="ИИ">
+                    </div>
+                    <div class="feature-text" data-translate="feature_ai">Искусственный интеллект</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <img src="img/icons8-аудио-волна-100.png" alt="Голос">
+                    </div>
+                    <div class="feature-text" data-translate="feature_voice">Естественный голос</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <img src="img/icons8-no-wifi-96.png" alt="Офлайн">
+                    </div>
+                    <div class="feature-text" data-translate="feature_offline">Работает офлайн</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <h2 class="section-title" data-translate="section_about">О проекте</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3 data-translate="about_goal">Цель проекта</h3>
+                    <p data-translate="about_text1">Создать первый в Казахстане голосовой ассистент, который полностью понимает казахский язык, включая диалекты, и работает как онлайн, так и офлайн.</p>
+                    <p data-translate="about_text2">Наша миссия - сделать технологии доступными для всех казахстанцев, независимо от их уровня владения технологиями или языковых предпочтений.</p>
+                    <a href="#features" class="btn btn-primary" data-translate="btn_learn_tech">Подробнее о технологии</a>
+                </div>
+                <div class="about-visual">
+                    <div class="tech-cards">
+                        <div class="tech-card floating">
+                            <div class="tech-icon"><img src="img/microfon.png" alt="Микрофон"></div>
+                            <h4>Speech-to-Text</h4>
+                            <p>Vosk API / Whisper</p>
+                        </div>
+                        <div class="tech-card floating" style="animation-delay: 1s;">
+                            <div class="tech-icon"><img src="img/icons8-мозг-64.png" alt="ИИ"></div>
+                            <h4>NLP</h4>
+                            <p>BERT-base-kazakh</p>
+                        </div>
+                        <div class="tech-card floating" style="animation-delay: 2s;">
+                            <div class="tech-icon"><img src="img/icons8-аудио-волна-100.png" alt="Голос"></div>
+                            <h4>Text-to-Speech</h4>
+                            <p>Coqui TTS / OpenAI TTS</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title" data-translate="section_features">Функции</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3 data-translate="feature_stt_title">🎤 Speech-to-Text</h3>
+                    <p data-translate="feature_stt_desc">Точное распознавание казахской речи и преобразование в текст, даже с учетом различных диалектов и акцентов.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 data-translate="feature_nlp_title">🧠 NLP (Понимание)</h3>
+                    <p data-translate="feature_nlp_desc">Глубокий анализ смысла сказанного, понимание контекста и намерений пользователя.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 data-translate="feature_tts_title">🔊 Text-to-Speech</h3>
+                    <p data-translate="feature_tts_desc">Естественный казахский голос с правильной интонацией и произношением для ответов пользователю.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 data-translate="feature_offline_title">📴 Офлайн режим</h3>
+                    <p data-translate="feature_offline_desc">Основные функции работают без подключения к интернету - распознавание речи, напоминания, управление устройствами.</p>
+                </div>
+                
+                <!-- Новые функции -->
+                <div class="feature-card">
+                    <h3 data-translate="feature_sos_title">🆘 SOS Экстренный вызов</h3>
+                    <p data-translate="feature_sos_desc">Мгновенный вызов экстренных служб по голосовой команде. Автоматически определяет местоположение и связывается с ближайшими службами спасения.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 data-translate="feature_smarthome_title">🏠 Умный дом</h3>
+                    <p data-translate="feature_smarthome_desc">Голосовое управление умными устройствами. Включайте свет, регулируйте температуру, управляйте бытовой техникой голосовыми командами.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 data-translate="feature_navigation_title">🧭 Навигация</h3>
+                    <p data-translate="feature_navigation_desc">Голосовая навигация по городу. Проложите маршрут, узнайте о пробках, найдите ближайшие организации.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 data-translate="feature_weather_title">🌤️ Погода</h3>
+                    <p data-translate="feature_weather_desc">Голосовые прогнозы погоды. Узнайте текущую погоду, прогноз на неделю, предупреждения о непогоде.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 data-translate="feature_reminders_title">⏰ Напоминания</h3>
+                    <p data-translate="feature_reminders_desc">Голосовые напоминания и планировщик. Устанавливайте будильники, напоминания о событиях, создавайте списки делов.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 data-translate="feature_calls_title">📞 Звонки и сообщения</h3>
+                    <p data-translate="feature_calls_desc">Голосовое управление контактами. Совершайте звонки, отправляйте сообщения, находите контакты.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 data-translate="feature_media_title">🎵 Медиа управление</h3>
+                    <p data-translate="feature_media_desc">Голосовой контроль музыки и видео. Включайте музыку, управляйте громкостью, переключайте треки.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3 data-translate="feature_translator_title">🌐 Переводчик</h3>
+                    <p data-translate="feature_translator_desc">Голосовой переводчик в реальном времени. Переводите с казахского на другие языки и обратно.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="pricing">
+        <div class="container">
+            <h2 class="section-title" data-translate="section_pricing">Цены</h2>
+            <div class="pricing-cards">
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3 class="pricing-name" data-translate="pricing_free">Бесплатный</h3>
+                        <div class="pricing-price">0₸</div>
+                        <div class="pricing-period" data-translate="pricing_forever">навсегда</div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li data-translate="pricing_feature1">Базовые голосовые команды</li>
+                        <li data-translate="pricing_feature2">Ограниченное распознавание речи</li>
+                        <li data-translate="pricing_feature3">Только онлайн режим</li>
+                        <li data-translate="pricing_feature4">Стандартный голос</li>
+                    </ul>
+                    <a href="register.html" class="btn btn-outline" data-translate="btn_start">Начать</a>
+                </div>
+                <div class="pricing-card popular">
+                    <div class="pricing-header">
+                        <h3 class="pricing-name">Pro</h3>
+                        <div class="pricing-price">6 990₸</div>
+                        <div class="pricing-period" data-translate="pricing_month">в месяц</div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li data-translate="pricing_feature5">Все голосовые команды</li>
+                        <li data-translate="pricing_feature6">Расширенное распознавание речи</li>
+                        <li data-translate="pricing_feature7">Офлайн режим</li>
+                        <li data-translate="pricing_feature8">Выбор голоса</li>
+                        <li data-translate="pricing_feature9">Приоритетная поддержка</li>
+                        <li data-translate="pricing_feature10">SOS экстренный вызов</li>
+                        <li data-translate="pricing_feature11">Управление умным домом</li>
+                    </ul>
+                    <a href="register.html" class="btn btn-primary" data-translate="btn_try">Попробовать</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="team" class="team">
+        <div class="container">
+            <h2 class="section-title" data-translate="section_team">Команда</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <div class="member-avatar">TL</div>
+                    <h3 class="member-name"  data-translate="role_b"> Октябрин Біржан </h3>
+                    <div class="member-role" data-translate="role_teamlead">Team Lead</div>
+                    <p class="member-desc" data-translate="desc_teamlead">Управление проектом, связь с инвесторами, стратегическое планирование.</p>
+                </div>
+                <div class="team-member">
+                    <div class="member-avatar">AI</div>
+                    <h3 class="member-name" data-translate="role_m">Әбен Мирас</h3>
+                    <div class="member-role" data-translate="role_ai">AI Developer</div>
+                    <p class="member-desc" data-translate="desc_ai">Разработка NLP и TTS моделей, обучение ИИ казахскому языку и т.д.</p>
+                </div>
+                <div class="team-member">
+                    <div class="member-avatar">AI</div>
+                    <h3 class="member-name" data-translate="role_bb">Бейсен Беибарыс</h3>
+                    <div class="member-role" data-translate="role_ai">AI Developer</div>
+                    <p class="member-desc" data-translate="desc_ai">Разработка NLP и TTS моделей, обучение ИИ казахскому языку и т.д.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-col">
+                    <h3>Jaryq AI</h3>
+                    <p data-translate="footer_desc">Казахский голосовой ассистент</p>
+                </div>
+                <div class="footer-col">
+                    <h3 data-translate="footer_nav">Навигация</h3>
+                    <ul>
+                        <li><a href="#home" data-translate="nav_home">Главная</a></li>
+                        <li><a href="#about" data-translate="nav_about">О проекте</a></li>
+                        <li><a href="#features" data-translate="nav_features">Функции</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3 data-translate="footer_contacts">Контакты</h3>
+                    <ul>
+                        <li>info@jaryqai.kz</li>
+                        <li>+7 (777) 777-77-67</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p data-translate="footer_copyright">© 2025 Jaryq AI. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Translation system
+        const translations = {
+            ru: {
+                // Navigation
+                "nav_home": "Главная",
+                "nav_about": "О проекте",
+                "nav_features": "Функции",
+                "nav_pricing": "Цены",
+                "nav_team": "Команда",
+                
+                // Buttons
+                "btn_login": "Войти",
+                "btn_register": "Регистрация",
+                "btn_start_free": "Начать бесплатно",
+                "btn_learn_more": "Узнать больше",
+                "btn_learn_tech": "Подробнее о технологии",
+                "btn_start": "Начать",
+                "btn_try": "Попробовать",
+                
+                // Hero section
+                "hero_title": "Jaryq AI — Казахский голосовой ассистент",
+                "hero_subtitle": "Первый голосовой ассистент, который полностью понимает казахский язык и диалекты. Работает онлайн и офлайн.",
+                
+                // Features
+                "feature_speech": "Распознавание казахской речи",
+                "feature_ai": "Искусственный интеллект",
+                "feature_voice": "Естественный голос",
+                "feature_offline": "Работает офлайн",
+                
+                // Sections
+                "section_about": "О проекте",
+                "section_features": "Функции",
+                "section_pricing": "Цены",
+                "section_team": "Команда",
+                
+                // About section
+                "about_goal": "Цель проекта",
+                "about_text1": "Создать первый в Казахстане голосовой ассистент, который полностью понимает казахский язык, включая диалекты, и работает как онлайн, так и офлайн.",
+                "about_text2": "Наша миссия - сделать технологии доступными для всех казахстанцев, независимо от их уровня владения технологиями или языковых предпочтений.",
+                
+                // Feature descriptions
+                "feature_stt_title": "🎤 Speech-to-Text",
+                "feature_stt_desc": "Точное распознавание казахской речи и преобразование в текст, даже с учетом различных диалектов и акцентов.",
+                "feature_nlp_title": "🧠 NLP (Понимание)",
+                "feature_nlp_desc": "Глубокий анализ смысла сказанного, понимание контекста и намерений пользователя.",
+                "feature_tts_title": "🔊 Text-to-Speech",
+                "feature_tts_desc": "Естественный казахский голос с правильной интонацией и произношением для ответов пользователю.",
+                "feature_offline_title": "📴 Офлайн режим",
+                "feature_offline_desc": "Основные функции работают без подключения к интернету - распознавание речи, напоминания, управление устройствами.",
+                
+                // Новые функции
+                "feature_sos_title": "🆘 SOS Экстренный вызов",
+                "feature_sos_desc": "Мгновенный вызов экстренных служб по голосовой команде. Автоматически определяет местоположение и связывается с ближайшими службами спасения.",
+                "feature_smarthome_title": "🏠 Умный дом",
+                "feature_smarthome_desc": "Голосовое управление умными устройствами. Включайте свет, регулируйте температуру, управляйте бытовой техникой голосовыми командами.",
+                "feature_navigation_title": "🧭 Навигация",
+                "feature_navigation_desc": "Голосовая навигация по городу. Проложите маршрут, узнайте о пробках, найдите ближайшие организации.",
+                "feature_weather_title": "🌤️ Погода",
+                "feature_weather_desc": "Голосовые прогнозы погоды. Узнайте текущую погоду, прогноз на неделю, предупреждения о непогоде.",
+                "feature_reminders_title": "⏰ Напоминания",
+                "feature_reminders_desc": "Голосовые напоминания и планировщик. Устанавливайте будильники, напоминания о событиях, создавайте списки делов.",
+                "feature_calls_title": "📞 Звонки и сообщения",
+                "feature_calls_desc": "Голосовое управление контактами. Совершайте звонки, отправляйте сообщения, находите контакты.",
+                "feature_media_title": "🎵 Медиа управление",
+                "feature_media_desc": "Голосовой контроль музыки и видео. Включайте музыку, управляйте громкостью, переключайте треки.",
+                "feature_translator_title": "🌐 Переводчик",
+                "feature_translator_desc": "Голосовой переводчик в реальном времени. Переводите с казахского на другие языки и обратно.",
+                
+                // Pricing
+                "pricing_free": "Бесплатный",
+                "pricing_forever": "навсегда",
+                "pricing_month": "в месяц",
+                "pricing_feature1": "Базовые голосовые команды",
+                "pricing_feature2": "Ограниченное распознавание речи",
+                "pricing_feature3": "Только онлайн режим",
+                "pricing_feature4": "Стандартный голос",
+                "pricing_feature5": "Все голосовые команды",
+                "pricing_feature6": "Расширенное распознавание речи",
+                "pricing_feature7": "Офлайн режим",
+                "pricing_feature8": "Выбор голоса",
+                "pricing_feature9": "Приоритетная поддержка",
+                "pricing_feature10": "SOS экстренный вызов",
+                "pricing_feature11": "Управление умным домом",
+                
+                // Team
+                "role_teamlead": "Team Lead",
+                "role_b": " Октябрин Биржан",
+                "role_m": " Абен Мирас",
+                "role_bb": " Бейсен Беибарыс",
+                "role_ai": "AI Developer",
+                "desc_teamlead": "Управление проектом, связь с инвесторами, стратегическое планирование.",
+                "desc_ai": "Разработка NLP и TTS моделей, обучение ИИ казахскому языку.",
+                
+                // Footer
+                "footer_desc": "Казахский голосовой ассистент",
+                "footer_nav": "Навигация",
+                "footer_contacts": "Контакты",
+                "footer_copyright": "© 2025 Jaryq AI. Все права защищены."
+            },
+            kz: {
+                // Navigation
+                "nav_home": "Басты",
+                "nav_about": "Жоба туралы",
+                "nav_features": "Функциялар",
+                "nav_pricing": "Бағалар",
+                "nav_team": "Команда",
+                
+                // Buttons
+                "btn_login": "Кіру",
+                "btn_register": "Тіркелу",
+                "btn_start_free": "Тегін бастау",
+                "btn_learn_more": "Көбірек білу",
+                "btn_learn_tech": "Технология туралы",
+                "btn_start": "Бастау",
+                "btn_try": "Көру",
+                
+                // Hero section
+                "hero_title": "Jaryq AI — Қазақстандық дауыстық көмекші",
+                "hero_subtitle": "Қазақ тілін және диалектілерін толық түсінетін тұңғыш дауыстық көмекші. Желіде және желісіз жұмыс істейді.",
+                
+                // Features
+                "feature_speech": "Қазақ тілін тану",
+                "feature_ai": "Жасанды интеллект",
+                "feature_voice": "Жеңіл дауыс",
+                "feature_offline": "Желісіз жұмыс",
+                
+                // Sections
+                "section_about": "Жоба туралы",
+                "section_features": "Функциялар",
+                "section_pricing": "Бағалар",
+                "section_team": "Команда",
+                
+                // About section
+                "about_goal": "Жобаның мақсаты",
+                "about_text1": "Қазақ тілін, оның ішінде диалектілерді толық түсінетін және желіде де, желісіз де жұмыс істейтін тұңғыш дауыстық көмекші құру.",
+                "about_text2": "Біздің миссиямыз - технологияларды барлық қазақстандықтар үшін қолжетімді ету.",
+                
+                // Feature descriptions
+                "feature_stt_title": "🎤 Сөйлеуді мәтінге айналдыру",
+                "feature_stt_desc": "Қазақ тілін дәл тану және мәтінге түрлендіру, әртүрлі диалектілер мен акценттерді ескере отырып.",
+                "feature_nlp_title": "🧠 NLP (Түсіну)",
+                "feature_nlp_desc": "Айтылғанның мағынасын терең талдау, контексті және пайдаланушы ниетін түсіну.",
+                "feature_tts_title": "🔊 Мәтінді сөйлеуге айналдыру",
+                "feature_tts_desc": "Пайдаланушыға жауап беру үшін дұрыс интонациямен және айту бойынша табиғи қазақ дауысы.",
+                "feature_offline_title": "📴 Желісіз режим",
+                "feature_offline_desc": "Негізгі функциялар интернетсіз жұмыс істейді - сөйлеуді тану, еске салу, құрылғыларды басқару.",
+                
+                // Новые функции на казахском
+                "feature_sos_title": "🆘 SOS Апаттық шақыру",
+                "feature_sos_desc": "Дауыстық бұйрық бойынша жедел жұмыс істейтін қызметтерге лезде қоңырау. Орналасқан жерді автоматты түрде анықтайды және жақындағы құтқару қызметтерімен байланысады.",
+                "feature_smarthome_title": "🏠 Ақылды үй",
+                "feature_smarthome_desc": "Ақылды құрылғыларды дауыспен басқару. Жарықты қосыңыз, температураны реттеңіз, тұрмыстық техниканы дауыстық бұйрықтармен басқарыңыз.",
+                "feature_navigation_title": "🧭 Навигация",
+                "feature_navigation_desc": "Қала бойынша дауыстық навигация. Маршрутты құрыңыз, тығыңдық туралы біліңіз, жақындағы ұйымдарды табыңыз.",
+                "feature_weather_title": "🌤️ Ауа райы",
+                "feature_weather_desc": "Дауыстық ауа райы болжамдары. Ағымдағы ауа райын, апталық болжамды, ауыр ауа райы туралы ескертулерді біліңіз.",
+                "feature_reminders_title": "⏰ Еске салулар",
+                "feature_reminders_desc": "Дауыстық еске салу және жоспарлаушы. Оятқыштарды орнатыңыз, оқиғалар туралы еске салулар жасаңыз, іс-тәжірибелер тізімін құрыңыз.",
+                "feature_calls_title": "📞 Қоңыраулар және хабарламалар",
+                "feature_calls_desc": "Байланыстарды дауыспен басқару. Қоңырау шалыңыз, хабарлама жіберіңіз, байланыстарды табыңыз.",
+                "feature_media_title": "🎵 Медиа басқару",
+                "feature_media_desc": "Музыка мен бейнені дауыспен басқару. Музыканы қосыңыз, дыбыс деңгейін басқарыңыз, тректерді ауыстырыңыз.",
+                "feature_translator_title": "🌐 Аудармашы",
+                "feature_translator_desc": "Нақты уақыттағы дауыстық аудармашы. Қазақ тілінен басқа тілдерге және керісінше аударыңыз.",
+                
+                // Pricing
+                "pricing_free": "Тегін",
+                "pricing_forever": "мәңгілікке",
+                "pricing_month": "айына",
+                "pricing_feature1": "Негізгі дауыстық бұйрықтар",
+                "pricing_feature2": "Шектеулі сөйлеуді тану",
+                "pricing_feature3": "Тек желілік режим",
+                "pricing_feature4": "Стандартты дауыс",
+                "pricing_feature5": "Барлық дауыстық бұйрықтар",
+                "pricing_feature6": "Кеңейтілген сөйлеуді тану",
+                "pricing_feature7": "Желісіз режим",
+                "pricing_feature8": "Дауысты таңдау",
+                "pricing_feature9": "Басымды колдау",
+                "pricing_feature10": "SOS апаттық шақыру",
+                "pricing_feature11": "Ақылды үйді басқару",
+                
+                // Team
+                "role_teamlead": "Жетекші",
+                "role_b": " Октябрин Біржан",
+                "role_m": " Әбен Мирас",
+                "role_bb": "Бейсен Беибарыс",
+                "role_ai": "AI Әзірлеуші",
+                "desc_teamlead": "Жобаны басқару, инвесторлармен байланыс, стратегиялық жоспарлау.",
+                "desc_ai": "NLP және TTS модельдерін әзірлеу, ЖИ-ды қазақ тіліне үйрету.",
+                
+                // Footer
+                "footer_desc": "Қазақ тіліндегі дауыстық көмекші",
+                "footer_nav": "Навигация",
+                "footer_contacts": "Байланыс",
+                "footer_copyright": "© 2025 Jaryq AI. Барлық құқықтар қорғалған."
+            },
+            en: {
+                // Navigation
+                "nav_home": "Home",
+                "nav_about": "About",
+                "nav_features": "Features",
+                "nav_pricing": "Pricing",
+                "nav_team": "Team",
+                
+                // Buttons
+                "btn_login": "Login",
+                "btn_register": "Register",
+                "btn_start_free": "Start Free",
+                "btn_learn_more": "Learn More",
+                "btn_learn_tech": "Learn About Technology",
+                "btn_start": "Start",
+                "btn_try": "Try",
+                
+                // Hero section
+                "hero_title": "Jaryq AI — Kazakh Voice Assistant",
+                "hero_subtitle": "The first voice assistant that fully understands Kazakh language and dialects. Works online and offline.",
+                
+                // Features
+                "feature_speech": "Kazakh speech recognition",
+                "feature_ai": "Artificial Intelligence",
+                "feature_voice": "Natural voice",
+                "feature_offline": "Works offline",
+                
+                // Sections
+                "section_about": "About",
+                "section_features": "Features",
+                "section_pricing": "Pricing",
+                "section_team": "Team",
+                
+                // About section
+                "about_goal": "Project Goal",
+                "about_text1": "Create the first voice assistant in Kazakhstan that fully understands the Kazakh language, including dialects, and works both online and offline.",
+                "about_text2": "Our mission is to make technology accessible to all Kazakhs, regardless of their level of technology proficiency or language preferences.",
+                
+                // Feature descriptions
+                "feature_stt_title": "🎤 Speech-to-Text",
+                "feature_stt_desc": "Accurate recognition of Kazakh speech and conversion to text, even taking into account various dialects and accents.",
+                "feature_nlp_title": "🧠 NLP (Understanding)",
+                "feature_nlp_desc": "Deep analysis of the meaning of what is said, understanding context and user intentions.",
+                "feature_tts_title": "🔊 Text-to-Speech",
+                "feature_tts_desc": "Natural Kazakh voice with correct intonation and pronunciation for user responses.",
+                "feature_offline_title": "📴 Offline mode",
+                "feature_offline_desc": "Basic functions work without internet connection - speech recognition, reminders, device control.",
+                
+                // New features in English
+                "feature_sos_title": "🆘 SOS Emergency Call",
+                "feature_sos_desc": "Instant emergency call by voice command. Automatically detects location and contacts nearest rescue services.",
+                "feature_smarthome_title": "🏠 Smart Home",
+                "feature_smarthome_desc": "Voice control of smart devices. Turn on lights, adjust temperature, control household appliances with voice commands.",
+                "feature_navigation_title": "🧭 Navigation",
+                "feature_navigation_desc": "Voice navigation around the city. Build a route, learn about traffic jams, find the nearest organizations.",
+                "feature_weather_title": "🌤️ Weather",
+                "feature_weather_desc": "Voice weather forecasts. Find out the current weather, forecast for the week, severe weather warnings.",
+                "feature_reminders_title": "⏰ Reminders",
+                "feature_reminders_desc": "Voice reminders and scheduler. Set alarms, event reminders, create to-do lists.",
+                "feature_calls_title": "📞 Calls and Messages",
+                "feature_calls_desc": "Voice contact management. Make calls, send messages, find contacts.",
+                "feature_media_title": "🎵 Media Control",
+                "feature_media_desc": "Voice control of music and video. Turn on music, control volume, switch tracks.",
+                "feature_translator_title": "🌐 Translator",
+                "feature_translator_desc": "Real-time voice translator. Translate from Kazakh to other languages and vice versa.",
+                
+                // Pricing
+                "pricing_free": "Free",
+                "pricing_forever": "forever",
+                "pricing_month": "per month",
+                "pricing_feature1": "Basic voice commands",
+                "pricing_feature2": "Limited speech recognition",
+                "pricing_feature3": "Online only mode",
+                "pricing_feature4": "Standard voice",
+                "pricing_feature5": "All voice commands",
+                "pricing_feature6": "Extended speech recognition",
+                "pricing_feature7": "Offline mode",
+                "pricing_feature8": "Voice selection",
+                "pricing_feature9": "Priority support",
+                "pricing_feature10": "SOS emergency call",
+                "pricing_feature11": "Smart home control",
+                
+                // Team
+                "role_teamlead": "Team Lead",
+                "role_b": " Oktyabrin Birzhan",
+                "role_m": " Aben Miras",
+                "role_bb": "Beysen Beybarys",
+                "role_ai": "AI Developer",
+                "desc_teamlead": "Project management, communication with investors, strategic planning.",
+                "desc_ai": "Development of NLP and TTS models, training AI in Kazakh language.",
+                
+                // Footer
+                "footer_desc": "Kazakh voice assistant",
+                "footer_nav": "Navigation",
+                "footer_contacts": "Contacts",
+                "footer_copyright": "© 2025 Jaryq AI. All rights reserved."
+            }
+        };
+
+        // Language management
+        let currentLang = localStorage.getItem('language') || 'ru';
+
+        function applyLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('language', lang);
+            
+            // Update all elements with data-translate attribute
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+            
+            // Update active language buttons
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.getAttribute('data-lang') === lang) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // Mobile menu functionality
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const mobileNav = document.getElementById('mobileNav');
+        const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+        
+        mobileMenuToggle.addEventListener('click', function() {
+            this.classList.toggle('active');
+            mobileNav.classList.toggle('active');
+        });
+        
+        // Close mobile menu when clicking on a link (only for anchor links)
+        mobileNavLinks.forEach(link => {
+            if (link.getAttribute('href').startsWith('#')) {
+                link.addEventListener('click', function() {
+                    mobileMenuToggle.classList.remove('active');
+                    mobileNav.classList.remove('active');
+                });
+            }
+        });
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!mobileNav.contains(event.target) && !mobileMenuToggle.contains(event.target)) {
+                mobileMenuToggle.classList.remove('active');
+                mobileNav.classList.remove('active');
+            }
+        });
+
+        // Smooth scroll - только для якорных ссылок (начинающихся с #)
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                // Проверяем, что это именно якорная ссылка, а не ссылка на другую страницу
+                if (this.getAttribute('href') !== '#' && document.querySelector(this.getAttribute('href'))) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            });
+        });
+
+        // Language switcher
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const lang = this.getAttribute('data-lang');
+                applyLanguage(lang);
+            });
+        });
+
+        // Apply language on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            applyLanguage(currentLang);
+        });
+    </script>
+</body>
+</html>
